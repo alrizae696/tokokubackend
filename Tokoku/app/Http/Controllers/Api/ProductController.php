@@ -46,16 +46,23 @@ class ProductController extends Controller
     /** PUT /api/products/{id} */
     public function update(Request $request, Product $product)
     {
-        // TODO: authorization (only own products), FormRequest
+        if ($product->seller_id !== $request->user()->id) {
+            return response()->json(['message' => 'You do not own this product.'], 403);
+        }
+
+        // TODO: FormRequest
         $product->update($request->only(['category_id', 'name', 'description', 'status']));
 
         return response()->json($product);
     }
 
     /** DELETE /api/products/{id} */
-    public function destroy(Product $product)
+    public function destroy(Request $request, Product $product)
     {
-        // TODO: authorization (only own products)
+        if ($product->seller_id !== $request->user()->id) {
+            return response()->json(['message' => 'You do not own this product.'], 403);
+        }
+
         $product->delete();
 
         return response()->json(null, 204);
